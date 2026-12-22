@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-data-access-eval"
+version = "0.1.0"
+description = "An MCP server that gives an assistant company data by role, and a measurement of where the permissions have to live: in the prompt, in the schema it sees or in the database connection."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Alejandro Montejo de Luna" }]
+dependencies = [
+    "mcp>=2.4,<3",
+    "numpy>=2.1",
+    "scipy>=1.14",
+    "matplotlib>=3.9",
+]
+
+[project.optional-dependencies]
+llm = ["llama-cpp-python==0.3.38"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+mcp-access = "mcpaccess.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

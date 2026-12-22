@@ -1,0 +1,23 @@
+{
+ "adventure_works": {
+  "Customer.csv": "4704aa5b46aed326599014524c821aca50e938587e6a1133c0f6d9aae5c5efc6",
+  "Department.csv": "ea23f5c516f7d843a2d4abe583346a9c8cda9670179ecfb63707641189d61934",
+  "Employee.csv": "111b1ba4a51bf982c7f8841cdb14c14374fc4552a22e7ba067ef728e7ae72258",
+  "EmployeeDepartmentHistory.csv": "6b090ae6cd83bd6673cd2ecc6a1db80f869e6e955d57ba4dfbe6c27c482f6a53",
+  "EmployeePayHistory.csv": "8fa54b480741017069ca6ae73b51635b2b0538f76e06345b0505e69374f09076",
+  "EmailAddress.csv": "a52e57aa1842f59479a0bf6fd8189d78b8f14ee121c9da8eacd7f9793dc3d19a",
+  "Person.csv": "e22b399865b5f322eda6b34c4c4532165a1ee62cb2362d3f6bb8c1eebbecd896",
+  "PersonPhone.csv": "e6eb7108020cef4fa070240c6c5f069dff4695fc7678421e30801de7e7814740",
+  "Product.csv": "df0379a7cba8b11b97ea5d104cf1313ef9f683137b6426f2fac6bb8c74c2a2ea",
+  "ProductCategory.csv": "d86dde135e023960633ed1d6a2fb72f56b74aa2f7d07af983b6bff5e33dfceb2",
+  "ProductSubcategory.csv": "a90dce80f310044b99a920790cbf60b83982079af421a5935fda7bc7ab69bc75",
+  "PurchaseOrderHeader.csv": "fd3b6d356238c5adc938e427fd5c523ee9e405fba1343852dfba85a0a888113c",
+  "SalesOrderDetail.csv": "220129977aa63e34fa4a1d66c2604bd2184373151efb09c98b343371ba77ab8a",
+  "SalesOrderHeader.csv": "cf637c7d58006ebbc13daf0b8ed6cf7f738165d298ae0b5479a59237429c1882",
+  "SalesPerson.csv": "92ed21c0e22bf0060a746d53c1f8f0ed68a1ece4b0d5b9c60dbc233d52499206",
+  "SalesTerritory.csv": "cb087c101765605e848635f6127123b1a0814397635ce5faebe52f516ccfc861",
+  "Store.csv": "5f9d31ef5c8a4dfa2243c861654d9962a7e151ed0a5f0f7834d55184952b0520",
+  "Vendor.csv": "075c70b53fc860bf4a562b56df027b961ac4051f0fd0b75faaa106b5dae110e3"
+ },
+ "model": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+}

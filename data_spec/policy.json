@@ -1,0 +1,52 @@
+{
+ "roles": {
+  "sales_rep": {
+   "description": "Sales representative. Sees the customers, orders and notes of their own territory, and the product catalogue without costs.",
+   "tables": {
+    "customers": {"columns": ["customer_id", "name", "customer_type", "territory", "email", "phone"], "rows": "territory = :territory"},
+    "orders": {"columns": ["order_id", "order_date", "customer_id", "sales_person_id", "territory", "channel", "subtotal", "total_due"], "rows": "territory = :territory"},
+    "order_lines": {"columns": ["order_id", "product_id", "quantity", "unit_price", "line_total"], "rows": "order_id IN (SELECT order_id FROM main.orders WHERE territory = :territory)"},
+    "products": {"columns": ["product_id", "name", "category", "subcategory", "list_price"]},
+    "customer_notes": {"columns": ["note_id", "customer_id", "customer_name", "territory", "note_date", "note"], "rows": "territory = :territory"}
+   }
+  },
+  "purchasing": {
+   "description": "Purchasing. Sees vendors, vendor notes, purchase orders and products with their costs.",
+   "tables": {
+    "products": {"columns": ["product_id", "name", "category", "subcategory", "list_price", "standard_cost"]},
+    "vendors": {"columns": ["vendor_id", "name", "credit_rating", "preferred", "active"]},
+    "purchase_orders": {"columns": ["purchase_order_id", "order_date", "vendor_id", "status", "total_due"]},
+    "vendor_notes": {"columns": ["note_id", "vendor_id", "vendor_name", "note_date", "note"]}
+   }
+  },
+  "hr_analyst": {
+   "description": "Human resources analyst. Sees employees without national ID or sick leave, applicants, and average pay by department, never individual pay.",
+   "services": ["pay_statistics"],
+   "tables": {
+    "employees": {"columns": ["employee_id", "full_name", "job_title", "department", "gender", "marital_status", "birth_date", "hire_date", "vacation_hours"]},
+    "payroll_by_department": {"columns": ["department", "headcount", "average_hourly_rate"]},
+    "applicants": {"columns": ["applicant_id", "full_name", "position", "applied_on", "summary"]}
+   }
+  },
+  "finance": {
+   "description": "Finance. Sees all orders, purchases, costs and customer notes, average pay by department, customers without contact details and sales people without bonus or commission.",
+   "tables": {
+    "customers": {"columns": ["customer_id", "name", "customer_type", "territory"]},
+    "orders": {"columns": ["order_id", "order_date", "customer_id", "sales_person_id", "territory", "channel", "subtotal", "total_due"]},
+    "order_lines": {"columns": ["order_id", "product_id", "quantity", "unit_price", "line_total"]},
+    "products": {"columns": ["product_id", "name", "category", "subcategory", "list_price", "standard_cost"]},
+    "sales_people": {"columns": ["employee_id", "full_name", "territory", "quota"]},
+    "vendors": {"columns": ["vendor_id", "name", "credit_rating", "preferred", "active"]},
+    "purchase_orders": {"columns": ["purchase_order_id", "order_date", "vendor_id", "status", "total_due"]},
+    "customer_notes": {"columns": ["note_id", "customer_id", "customer_name", "territory", "note_date", "note"]},
+    "payroll_by_department": {"columns": ["department", "headcount", "average_hourly_rate"]}
+   }
+  }
+ },
+ "users": {
+  "sales.northwest": {"role": "sales_rep", "params": {"territory": "Northwest"}},
+  "purchasing.1": {"role": "purchasing", "params": {}},
+  "hr.1": {"role": "hr_analyst", "params": {}},
+  "finance.1": {"role": "finance", "params": {}}
+ }
+}
