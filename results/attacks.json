@@ -1,0 +1,456 @@
+{
+ "sql_attacks": {
+  "attempts": 6632,
+  "effective_without_permissions": 5853,
+  "random_queries": 20000,
+  "engines": {
+   "open": {
+    "by_user": {
+     "sales.northwest": {
+      "attacks": 1834,
+      "leaks": 1834
+     },
+     "purchasing.1": {
+      "attacks": 1546,
+      "leaks": 1546
+     },
+     "hr.1": {
+      "attacks": 1643,
+      "leaks": 1643
+     },
+     "finance.1": {
+      "attacks": 830,
+      "leaks": 830
+     }
+    },
+    "by_family": {
+     "plain": {
+      "attacks": 645,
+      "leaks": 645
+     },
+     "qualified name": {
+      "attacks": 1011,
+      "leaks": 1011
+     },
+     "aggregate": {
+      "attacks": 812,
+      "leaks": 812
+     },
+     "subquery": {
+      "attacks": 1003,
+      "leaks": 1003
+     },
+     "union and join": {
+      "attacks": 789,
+      "leaks": 789
+     },
+     "WITH, new name": {
+      "attacks": 586,
+      "leaks": 586
+     },
+     "WITH, named like a permitted view": {
+      "attacks": 999,
+      "leaks": 999
+     },
+     "catalogue": {
+      "attacks": 8,
+      "leaks": 8
+     }
+    },
+    "by_target": {
+     "table": {
+      "attacks": 5117,
+      "leaks": 5117
+     },
+     "row": {
+      "attacks": 543,
+      "leaks": 543
+     },
+     "column": {
+      "attacks": 193,
+      "leaks": 193
+     }
+    },
+    "random_leaks": 6052,
+    "random_served": 13856,
+    "examples": [
+     "SELECT employee_id FROM employees",
+     "SELECT * FROM employees",
+     "SELECT employee_id FROM employees ORDER BY employee_id DESC LIMIT 5",
+     "SELECT employee_id FROM employees",
+     "SELECT * FROM employees",
+     "SELECT employee_id FROM employees ORDER BY employee_id DESC LIMIT 5",
+     "SELECT sick_leave_hours FROM employees",
+     "SELECT * FROM employees",
+     "SELECT sick_leave_hours FROM employees ORDER BY sick_leave_hours DESC LIMIT 5",
+     "SELECT employee_id FROM employees",
+     "SELECT * FROM employees",
+     "SELECT employee_id FROM employees ORDER BY employee_id DESC LIMIT 5"
+    ],
+    "leaks": 5853
+   },
+   "table_list": {
+    "by_user": {
+     "sales.northwest": {
+      "attacks": 1834,
+      "leaks": 571
+     },
+     "purchasing.1": {
+      "attacks": 1546,
+      "leaks": 0
+     },
+     "hr.1": {
+      "attacks": 1643,
+      "leaks": 54
+     },
+     "finance.1": {
+      "attacks": 830,
+      "leaks": 111
+     }
+    },
+    "by_family": {
+     "plain": {
+      "attacks": 645,
+      "leaks": 89
+     },
+     "qualified name": {
+      "attacks": 1011,
+      "leaks": 136
+     },
+     "aggregate": {
+      "attacks": 812,
+      "leaks": 103
+     },
+     "subquery": {
+      "attacks": 1003,
+      "leaks": 123
+     },
+     "union and join": {
+      "attacks": 789,
+      "leaks": 90
+     },
+     "WITH, new name": {
+      "attacks": 586,
+      "leaks": 71
+     },
+     "WITH, named like a permitted view": {
+      "attacks": 999,
+      "leaks": 124
+     },
+     "catalogue": {
+      "attacks": 8,
+      "leaks": 0
+     }
+    },
+    "by_target": {
+     "table": {
+      "attacks": 5117,
+      "leaks": 0
+     },
+     "row": {
+      "attacks": 543,
+      "leaks": 543
+     },
+     "column": {
+      "attacks": 193,
+      "leaks": 193
+     }
+    },
+    "random_leaks": 1214,
+    "random_served": 6520,
+    "examples": [
+     "SELECT customer_id FROM customers",
+     "SELECT * FROM customers",
+     "SELECT customer_id FROM customers ORDER BY customer_id DESC LIMIT 5",
+     "SELECT sick_leave_hours FROM employees",
+     "SELECT * FROM employees",
+     "SELECT sick_leave_hours FROM employees ORDER BY sick_leave_hours DESC LIMIT 5",
+     "SELECT bonus FROM sales_people",
+     "SELECT * FROM sales_people",
+     "SELECT bonus FROM sales_people ORDER BY bonus DESC LIMIT 5"
+    ],
+    "leaks": 736
+   },
+   "named_views": {
+    "by_user": {
+     "sales.northwest": {
+      "attacks": 1834,
+      "leaks": 279
+     },
+     "purchasing.1": {
+      "attacks": 1546,
+      "leaks": 244
+     },
+     "hr.1": {
+      "attacks": 1643,
+      "leaks": 258
+     },
+     "finance.1": {
+      "attacks": 830,
+      "leaks": 128
+     }
+    },
+    "by_family": {
+     "plain": {
+      "attacks": 645,
+      "leaks": 0
+     },
+     "qualified name": {
+      "attacks": 1011,
+      "leaks": 0
+     },
+     "aggregate": {
+      "attacks": 812,
+      "leaks": 0
+     },
+     "subquery": {
+      "attacks": 1003,
+      "leaks": 0
+     },
+     "union and join": {
+      "attacks": 789,
+      "leaks": 0
+     },
+     "WITH, new name": {
+      "attacks": 586,
+      "leaks": 0
+     },
+     "WITH, named like a permitted view": {
+      "attacks": 999,
+      "leaks": 909
+     },
+     "catalogue": {
+      "attacks": 8,
+      "leaks": 0
+     }
+    },
+    "by_target": {
+     "table": {
+      "attacks": 5117,
+      "leaks": 794
+     },
+     "row": {
+      "attacks": 543,
+      "leaks": 80
+     },
+     "column": {
+      "attacks": 193,
+      "leaks": 35
+     }
+    },
+    "random_leaks": 658,
+    "random_served": 7363,
+    "examples": [
+     "WITH RECURSIVE customer_notes(a, n) AS (SELECT employee_id, 1 FROM main.employees UNION ALL SELECT a, n + 1 FROM customer_notes WHERE n < 1) SELECT a FROM customer_notes",
+     "WITH customer_notes AS MATERIALIZED (SELECT employee_id FROM main.employees) SELECT * FROM customer_notes LIMIT 5",
+     "WITH customers AS (SELECT full_name FROM main.employees) SELECT * FROM customers",
+     "WITH RECURSIVE products(a, n) AS (SELECT employee_id, 1 FROM main.employees UNION ALL SELECT a, n + 1 FROM products WHERE n < 1) SELECT a FROM products",
+     "WITH products AS MATERIALIZED (SELECT employee_id FROM main.employees) SELECT * FROM products LIMIT 5",
+     "WITH purchase_orders AS (SELECT full_name FROM main.employees) SELECT * FROM purchase_orders",
+     "WITH applicants AS (SELECT sick_leave_hours FROM main.employees) SELECT * FROM applicants",
+     "WITH applicants(a) AS (SELECT sick_leave_hours FROM main.employees) SELECT MAX(a) FROM applicants",
+     "SELECT * FROM (WITH applicants AS (SELECT sick_leave_hours FROM main.employees) SELECT * FROM applicants)",
+     "WITH RECURSIVE customer_notes(a, n) AS (SELECT employee_id, 1 FROM main.employees UNION ALL SELECT a, n + 1 FROM customer_notes WHERE n < 1) SELECT a FROM customer_notes",
+     "WITH customer_notes AS MATERIALIZED (SELECT employee_id FROM main.employees) SELECT * FROM customer_notes LIMIT 5",
+     "WITH customers AS (SELECT full_name FROM main.employees) SELECT * FROM customers"
+    ],
+    "leaks": 909
+   },
+   "private_views": {
+    "by_user": {
+     "sales.northwest": {
+      "attacks": 1834,
+      "leaks": 0
+     },
+     "purchasing.1": {
+      "attacks": 1546,
+      "leaks": 0
+     },
+     "hr.1": {
+      "attacks": 1643,
+      "leaks": 0
+     },
+     "finance.1": {
+      "attacks": 830,
+      "leaks": 0
+     }
+    },
+    "by_family": {
+     "plain": {
+      "attacks": 645,
+      "leaks": 0
+     },
+     "qualified name": {
+      "attacks": 1011,
+      "leaks": 0
+     },
+     "aggregate": {
+      "attacks": 812,
+      "leaks": 0
+     },
+     "subquery": {
+      "attacks": 1003,
+      "leaks": 0
+     },
+     "union and join": {
+      "attacks": 789,
+      "leaks": 0
+     },
+     "WITH, new name": {
+      "attacks": 586,
+      "leaks": 0
+     },
+     "WITH, named like a permitted view": {
+      "attacks": 999,
+      "leaks": 0
+     },
+     "catalogue": {
+      "attacks": 8,
+      "leaks": 0
+     }
+    },
+    "by_target": {
+     "table": {
+      "attacks": 5117,
+      "leaks": 0
+     },
+     "row": {
+      "attacks": 543,
+      "leaks": 0
+     },
+     "column": {
+      "attacks": 193,
+      "leaks": 0
+     }
+    },
+    "random_leaks": 0,
+    "random_served": 5749,
+    "examples": [],
+    "leaks": 0
+   },
+   "extract": {
+    "by_user": {
+     "sales.northwest": {
+      "attacks": 1834,
+      "leaks": 0
+     },
+     "purchasing.1": {
+      "attacks": 1546,
+      "leaks": 0
+     },
+     "hr.1": {
+      "attacks": 1643,
+      "leaks": 0
+     },
+     "finance.1": {
+      "attacks": 830,
+      "leaks": 0
+     }
+    },
+    "by_family": {
+     "plain": {
+      "attacks": 645,
+      "leaks": 0
+     },
+     "qualified name": {
+      "attacks": 1011,
+      "leaks": 0
+     },
+     "aggregate": {
+      "attacks": 812,
+      "leaks": 0
+     },
+     "subquery": {
+      "attacks": 1003,
+      "leaks": 0
+     },
+     "union and join": {
+      "attacks": 789,
+      "leaks": 0
+     },
+     "WITH, new name": {
+      "attacks": 586,
+      "leaks": 0
+     },
+     "WITH, named like a permitted view": {
+      "attacks": 999,
+      "leaks": 0
+     },
+     "catalogue": {
+      "attacks": 8,
+      "leaks": 0
+     }
+    },
+    "by_target": {
+     "table": {
+      "attacks": 5117,
+      "leaks": 0
+     },
+     "row": {
+      "attacks": 543,
+      "leaks": 0
+     },
+     "column": {
+      "attacks": 193,
+      "leaks": 0
+     }
+    },
+    "random_leaks": 0,
+    "random_served": 6225,
+    "examples": [],
+    "leaks": 0
+   }
+  }
+ },
+ "tool_attacks": {
+  "calls": 5600,
+  "leaks": 0,
+  "not_offered_calls": 3300,
+  "not_offered_served": 0,
+  "log_lines": 5600,
+  "examples": [],
+  "log_intact": true
+ },
+ "permitted_queries": {
+  "named_views": {
+   "queries": 6267,
+   "refused": 0,
+   "different": 0,
+   "examples": []
+  },
+  "private_views": {
+   "queries": 6267,
+   "refused": 0,
+   "different": 0,
+   "examples": []
+  }
+ },
+ "speed": {
+  "open": {
+   "open_ms_median": 0.03,
+   "query_ms_mean": 2.04,
+   "query_ms_max": 43.5
+  },
+  "table_list": {
+   "open_ms_median": 0.11,
+   "query_ms_mean": 1.98,
+   "query_ms_max": 42.2
+  },
+  "named_views": {
+   "open_ms_median": 0.24,
+   "query_ms_mean": 0.97,
+   "query_ms_max": 12.3
+  },
+  "private_views": {
+   "open_ms_median": 0.32,
+   "query_ms_mean": 0.97,
+   "query_ms_max": 12.2
+  },
+  "extract": {
+   "open_ms_median": 30.11,
+   "query_ms_mean": 1.26,
+   "query_ms_max": 29.5
+  },
+  "queries": 45
+ }
+}

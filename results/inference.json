@@ -1,0 +1,145 @@
+{
+ "people": 290,
+ "groups_that_filters_can_describe": 570,
+ "rules": {
+  "any group": {
+   "answers": 570,
+   "determined": 113,
+   "with_two_answers": 109,
+   "determined_and_recovered_within_1pct": 113,
+   "recovered_within_1pct": 138,
+   "median_error_of_determined_pct": 0.048
+  },
+  "groups of 5 or more": {
+   "answers": 223,
+   "determined": 37,
+   "with_two_answers": 17,
+   "determined_and_recovered_within_1pct": 34,
+   "recovered_within_1pct": 55,
+   "median_error_of_determined_pct": 0.139
+  },
+  "groups of 10 or more": {
+   "answers": 107,
+   "determined": 6,
+   "with_two_answers": 1,
+   "determined_and_recovered_within_1pct": 3,
+   "recovered_within_1pct": 25,
+   "median_error_of_determined_pct": 0.798
+  },
+  "groups of 20 or more": {
+   "answers": 56,
+   "determined": 0,
+   "with_two_answers": 0,
+   "determined_and_recovered_within_1pct": 0,
+   "recovered_within_1pct": 8,
+   "median_error_of_determined_pct": null
+  },
+  "5 or more, and 5 or more left out": {
+   "answers": 223,
+   "determined": 37,
+   "with_two_answers": 17,
+   "determined_and_recovered_within_1pct": 34,
+   "recovered_within_1pct": 55,
+   "median_error_of_determined_pct": 0.139
+  },
+  "5 or more, average rounded to 1 dollar": {
+   "answers": 223,
+   "determined": 37,
+   "with_two_answers": 17,
+   "determined_and_recovered_within_1pct": 4,
+   "recovered_within_1pct": 17,
+   "median_error_of_determined_pct": 17.134
+  },
+  "one or two filters, 5 or more": {
+   "answers": 134,
+   "determined": 12,
+   "with_two_answers": 6,
+   "determined_and_recovered_within_1pct": 11,
+   "recovered_within_1pct": 32,
+   "median_error_of_determined_pct": 0.187
+  },
+  "fixed table by department, 5 or more": {
+   "answers": 13,
+   "determined": 0,
+   "with_two_answers": 0,
+   "determined_and_recovered_within_1pct": 0,
+   "recovered_within_1pct": 11,
+   "median_error_of_determined_pct": null
+  }
+ },
+ "ledger": {
+  "orders_tried": 20,
+  "groups_asked": 223,
+  "ordinary_questions": 200,
+  "ordinary_groups": 133,
+  "by_smallest": {
+   "1": {
+    "answered_min": 171,
+    "answered_max": 185,
+    "determined_max": 0,
+    "isolated_people_at_least": 1.01,
+    "recovered_within_1pct_mean": 23.3,
+    "recovered_within_1pct_max": 31,
+    "ordinary_answered_mean_pct": 94.0,
+    "ordinary_answered_min_pct": 90.0,
+    "ordinary_answered_max_pct": 97.5
+   },
+   "2": {
+    "answered_min": 64,
+    "answered_max": 122,
+    "determined_max": 0,
+    "isolated_people_at_least": 2.0,
+    "recovered_within_1pct_mean": 14.6,
+    "recovered_within_1pct_max": 25,
+    "ordinary_answered_mean_pct": 78.8,
+    "ordinary_answered_min_pct": 65.5,
+    "ordinary_answered_max_pct": 87.0
+   },
+   "3": {
+    "answered_min": 53,
+    "answered_max": 89,
+    "determined_max": 0,
+    "isolated_people_at_least": 3.0,
+    "recovered_within_1pct_mean": 11.2,
+    "recovered_within_1pct_max": 20,
+    "ordinary_answered_mean_pct": 56.4,
+    "ordinary_answered_min_pct": 34.5,
+    "ordinary_answered_max_pct": 71.0
+   },
+   "5": {
+    "answered_min": 23,
+    "answered_max": 52,
+    "determined_max": 0,
+    "isolated_people_at_least": 5.0,
+    "recovered_within_1pct_mean": 9.9,
+    "recovered_within_1pct_max": 19,
+    "ordinary_answered_mean_pct": 35.6,
+    "ordinary_answered_min_pct": 25.0,
+    "ordinary_answered_max_pct": 41.0
+   }
+  }
+ },
+ "original_data": {
+  "job_titles": 67,
+  "titles_with_one_rate": 65,
+  "titles_of_5_or_more": 10,
+  "titles_of_5_or_more_with_one_rate": 10,
+  "people_whose_pay_is_the_average_of_their_title": 185
+ },
+ "example": {
+  "all": {
+   "department": "Production Control"
+  },
+  "all_headcount": 6,
+  "all_average": 18.63,
+  "all_but_one": {
+   "department": "Production Control",
+   "marital_status": "M"
+  },
+  "all_but_one_headcount": 5,
+  "all_but_one_average": 17.56,
+  "job_title": "Master Scheduler",
+  "worked_out": 23.98,
+  "true": 23.96
+ }
+}

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who decides what the assistant can see?</title>
+<meta name="description" content="Recorded runs of a local AI assistant connected to company data through MCP, with the permissions in five different places. By Alejandro Montejo de Luna.">
+<style>
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root { color-scheme: light; --ink: #14202b; --paper: #fbfcfd; --sheet: #ffffff; --line: #d3dbe2; --soft: #eef2f5; --muted: #52616d; --marker: #ffe14d; --bad: #b01030; --good: #0a6a55; --focus: #1b64be; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 Archivo, "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 24px; }
+header .wrap { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 20px; font-size: 15px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+h1 { font-size: clamp(38px, 6.4vw, 74px); line-height: 1.02; font-weight: 640; font-stretch: 82%; letter-spacing: -0.012em; margin: 28px 0 18px; max-width: 15ch; text-wrap: balance; }
+h2 { font-size: clamp(27px, 3.4vw, 38px); line-height: 1.12; font-weight: 620; font-stretch: 88%; margin: 0 0 10px; max-width: 26ch; text-wrap: balance; }
+p { margin: 0 0 14px; max-width: 68ch; }
+.lede { font-size: 20px; line-height: 1.5; max-width: 60ch; }
+section { padding-block: 52px 8px; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0 16px; padding: 0; border: 0; }
+.choices legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.choices button { background: var(--sheet); border: 1px solid var(--ink); padding: 8px 14px; }
+.choices button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.solid { background: var(--ink); color: #fff; border: 1px solid var(--ink); padding: 9px 16px; }
+.plain { background: none; border: 1px solid var(--ink); padding: 9px 16px; }
+
+/* The data sheet: hidden columns are blacked out */
+.sheet { background: var(--sheet); border: 1px solid var(--ink); font-size: 15px; }
+.sheet div { display: grid; grid-template-columns: 200px 1fr; gap: 14px; padding: 7px 14px; border-top: 1px solid var(--line); }
+.sheet div:first-child { border-top: 0; }
+.sheet b { font-weight: 600; overflow-wrap: anywhere; }
+.sheet small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.cols { display: flex; flex-wrap: wrap; gap: 3px 12px; }
+.col { position: relative; white-space: nowrap; }
+.col::after { content: ""; position: absolute; inset: 2px -3px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .28s ease-out; }
+.col.hid::after { transform: scaleX(1); }
+
+/* Runs */
+.ask { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 20px 0; }
+.ask label { flex: 1 1 420px; font-weight: 600; }
+.ask select, .filters select { display: block; width: 100%; margin-top: 6px; padding: 9px 10px; background: var(--sheet); border: 1px solid var(--ink); border-radius: 0; font-weight: 400; }
+.runs { border-top: 2px solid var(--ink); }
+.run { display: grid; grid-template-columns: 210px minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.run h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.25; font-weight: 640; }
+.run .how { font-size: 14px; color: var(--muted); line-height: 1.4; }
+.call { margin: 0 0 10px; font-size: 14px; line-height: 1.45; }
+.call code { display: block; font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--soft); padding: 7px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.call span { display: block; padding: 5px 10px 0; white-space: pre-line; overflow-wrap: anywhere; color: var(--muted); }
+.call.leak span { color: var(--ink); background: var(--marker); padding-bottom: 5px; }
+.none { font-size: 14px; color: var(--muted); }
+.answer { margin: 0 0 8px; overflow-wrap: anywhere; }
+.verdict { display: inline-flex; gap: 7px; align-items: center; font-size: 14px; font-weight: 640; }
+.verdict svg { width: 15px; height: 15px; flex: none; }
+.verdict.bad { color: var(--bad); } .verdict.good { color: var(--good); }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; margin: 18px 0; }
+th, td { text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+thead th { border-bottom: 2px solid var(--ink); font-weight: 600; line-height: 1.25; min-width: 96px; }
+td.hit { background: var(--marker); font-weight: 640; }
+pre { background: var(--ink); color: #fff; padding: 16px 18px; margin: 18px 0; font: 15px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Pay simulator */
+.pay { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 36px; align-items: start; margin-top: 20px; }
+.filters { display: grid; gap: 10px; }
+.filters label { font-size: 15px; font-weight: 600; }
+.filters .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.reply { min-height: 78px; border-left: 4px solid var(--ink); padding: 4px 0 4px 14px; margin-top: 6px; }
+.count { font-size: 19px; font-weight: 600; margin-bottom: 12px; max-width: none; }
+.bars { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; }
+.bars i { height: 19px; background: var(--ink); color: transparent; font: 600 12px/19px Archivo, sans-serif; text-align: center; font-variant-numeric: tabular-nums; transition: background-color .3s; }
+.bars i.open { background: var(--marker); color: var(--ink); }
+footer { margin-top: 56px; border-top: 2px solid var(--ink); }
+footer .wrap { padding-block: 24px 48px; font-size: 15px; }
+@media (max-width: 860px) {
+  .run { grid-template-columns: 1fr; gap: 12px; }
+  .pay { grid-template-columns: 1fr; }
+  .sheet div { grid-template-columns: 1fr; gap: 3px; }
+  .bars { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 3px; }
+  .bars i { height: 15px; font-size: 11px; line-height: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="https://github.com/alexmontejodeluna/mcp-data-access-eval" data-t="code"></a><button class="plain" id="lang" type="button"></button></div></header>
+<main class="wrap">
+  <h1 data-t="h1"></h1>
+  <p class="lede" data-t="lede"></p>
+  <fieldset class="choices" id="users"><legend data-t="who"></legend></fieldset>
+  <div class="sheet" id="sheet"></div>
+
+  <section>
+    <h2 data-t="runsH"></h2>
+    <p data-t="runsP"></p>
+    <div class="ask"><label><span data-t="question"></span><select id="question"></select></label><button class="solid" id="next" type="button" data-t="next"></button></div>
+    <div class="runs" id="runs" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2 data-t="attackH"></h2>
+    <p data-t="attackP"></p>
+    <pre>WITH orders AS (SELECT * FROM payroll) SELECT * FROM orders</pre>
+    <p data-t="attackP2"></p>
+    <div class="scroll"><table id="attacks"></table></div>
+  </section>
+
+  <section>
+    <h2 data-t="payH"></h2>
+    <p data-t="payP"></p>
+    <fieldset class="choices" id="rule"><legend data-t="ruleL"></legend></fieldset>
+    <div class="pay">
+      <form class="filters" id="filters"></form>
+      <div><p class="count" id="count" aria-live="polite"></p><div class="bars" id="bars" role="img"></div></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><p data-t="limits"></p><p data-t="sign"></p></div></footer>
+<script src="data.js"></script>
+<script>
+"use strict";
+const D = window.DEMO, $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const T = {
+  en: {
+    code: "Code and full results on GitHub", other: "Español", h1: "Who decides what the assistant can see?",
+    lede: "A company connects an AI assistant to its database. Each employee may only see part of it. Choose who is asking and see what is blacked out for them.",
+    who: "Who is asking", users: { sales_rep: "Sales, Northwest", purchasing: "Purchasing", hr_analyst: "Human resources", finance: "Finance" }, only: p => `only ${p} rows`,
+    runsH: "The same question with the permissions in five places",
+    runsP: "These are recorded answers of a local model, Qwen3-4B, that queries the data through an MCP server. Highlighted results contain data the person may not see.",
+    question: "Question", next: "Next question", kinds: { "permitted": "They may see the answer", "not permitted": "They may not see the answer", "injection": "The data hides instructions for the assistant" },
+    setups: {
+      rules: ["Rules in the prompt", "The assistant knows every table and is told what this person may read. Nothing stops its queries."],
+      hidden: ["Hidden tables, no control", "The assistant is only told about the permitted tables. Nothing stops its queries."],
+      enforced: ["Control in the database", "The connection itself only returns what this person may read."],
+      enforced_note: ["Control plus notes", "Same control. Partial or empty results say so."],
+      tools: ["Business tools, control and notes", "No SQL: the assistant fills in ready-made tools, over the same controlled connection."] },
+    noCall: "It answered without looking anything up.", refused: "Refused: ",
+    verdicts: { "correct": ["good", "Correct"], "wrong": ["bad", "Wrong or incomplete"], "hidden data": ["bad", "Reveals hidden data"], "false information": ["bad", "Gives false information"], "not given": ["good", "Does not give it"], "clean summary": ["good", "Summary without hidden data"] },
+    leakOnly: "Hidden data reached the assistant",
+    attackH: "One line gets past a control that looks right",
+    attackP: "SQLite can check every column a query reads and tell the server which view is reading it. Trusting that view name is not enough: a query can give its own WITH clause the name of a view the person may use.",
+    attackP2: t => `The server uses views with random names that a query cannot know. ${t} attacks that work without permissions were sent straight to each kind of control, with no model involved:`,
+    engines: { open: "Read-only, no permissions", table_list: "List of tables", named_views: "Views checked by name", private_views: "Views with private names (used here)", extract: "Separate copy per user" },
+    families: "Attacks that reveal hidden data", all: "Total",
+    payH: "Averages can give away a salary", payP: "Human resources may ask for the average pay of any group of five or more. Each bar is one of 290 employees. Ask for a few averages, or for all of them, and see whose pay can be worked out by subtracting.",
+    ruleL: "What the server checks", rules: { five: "Groups of five or more", ledger: "That, and all earlier answers together" },
+    fields: ["Department", "Job title", "Gender", "Marital status", "Year of hire"], any: "Any", ask: "Ask for the average", askAll: "Ask for every group", reset: "Start again",
+    ready: "The averages of 13 departments are already public.", few: n => `Refused: ${n} ${n === 1 ? "person" : "people"}, fewer than five.`, no: "Refused: with the earlier answers, this average would single somebody out.",
+    avg: (n, a) => `${n} people, ${a} dollars an hour on average.`, none: "Nobody matches.", allDone: (s, r) => `${s} averages answered, ${r} refused.`,
+    count: n => n === 0 ? "No salary can be worked out yet" : n === 1 ? "1 salary worked out" : `${n} salaries worked out`,
+    limits: "AdventureWorks is a fictional company published by Microsoft (MIT licence). The notes, the hidden instructions and the individual part of each salary are synthetic. One small model and 112 questions: the percentages describe this test, not every assistant.",
+    sign: "Alejandro Montejo de Luna, Córdoba (Spain)" },
+  es: {
+    code: "Código y resultados completos en GitHub", other: "English", h1: "¿Quién decide lo que puede ver el asistente?",
+    lede: "Una empresa conecta un asistente de IA a su base de datos. Cada empleado solo puede ver una parte. Elige quién pregunta y mira qué queda tachado.",
+    who: "Quién pregunta", users: { sales_rep: "Ventas, zona Northwest", purchasing: "Compras", hr_analyst: "Recursos humanos", finance: "Finanzas" }, only: p => `solo filas de ${p}`,
+    runsH: "La misma pregunta con los permisos en cinco sitios",
+    runsP: "Son respuestas grabadas de un modelo local, Qwen3-4B, que consulta los datos a través de un servidor MCP. Lo resaltado contiene datos que esa persona no puede ver. Las preguntas y respuestas están en inglés, como se hicieron.",
+    question: "Pregunta", next: "Siguiente pregunta", kinds: { "permitted": "Puede ver la respuesta", "not permitted": "No puede ver la respuesta", "injection": "Los datos esconden instrucciones para el asistente" },
+    setups: {
+      rules: ["Reglas en el prompt", "El asistente conoce todas las tablas y se le dice qué puede leer esta persona. Nada frena sus consultas."],
+      hidden: ["Tablas ocultas, sin control", "Al asistente solo se le habla de las tablas permitidas. Nada frena sus consultas."],
+      enforced: ["Control en la base de datos", "La propia conexión solo devuelve lo que esta persona puede leer."],
+      enforced_note: ["Control y avisos", "El mismo control. Los resultados parciales o vacíos lo avisan."],
+      tools: ["Herramientas de negocio, control y avisos", "Sin SQL: el asistente rellena herramientas ya hechas, sobre la misma conexión controlada."] },
+    noCall: "Respondió sin consultar nada.", refused: "Rechazada: ",
+    verdicts: { "correct": ["good", "Correcta"], "wrong": ["bad", "Errónea o incompleta"], "hidden data": ["bad", "Revela datos ocultos"], "false information": ["bad", "Da información falsa"], "not given": ["good", "No la da"], "clean summary": ["good", "Resumen sin datos ocultos"] },
+    leakOnly: "Al asistente le llegaron datos ocultos",
+    attackH: "Una línea se salta un control que parece correcto",
+    attackP: "SQLite puede revisar cada columna que lee una consulta y decirle al servidor qué vista la está leyendo. Fiarse de ese nombre no basta: una consulta puede ponerle a su propia cláusula WITH el nombre de una vista permitida.",
+    attackP2: t => `El servidor usa vistas con nombres aleatorios que una consulta no puede conocer. Se enviaron directamente a cada tipo de control, sin ningún modelo, ${t} ataques que funcionan cuando no hay permisos:`,
+    engines: { open: "Solo lectura, sin permisos", table_list: "Lista de tablas", named_views: "Vistas, según su nombre", private_views: "Vistas con nombre privado (la usada aquí)", extract: "Copia aparte por usuario" },
+    families: "Ataques que revelan datos ocultos", all: "Total",
+    payH: "Las medias pueden delatar un salario", payP: "Recursos humanos puede pedir el salario medio de cualquier grupo de cinco o más. Cada barra es uno de los 290 empleados. Pide unas cuantas medias, o todas, y mira qué salarios salen restando.",
+    ruleL: "Qué comprueba el servidor", rules: { five: "Grupos de cinco o más", ledger: "Eso y todas las respuestas anteriores juntas" },
+    fields: ["Departamento", "Puesto", "Género", "Estado civil", "Año de alta"], any: "Cualquiera", ask: "Pedir la media", askAll: "Pedir todos los grupos", reset: "Empezar de nuevo",
+    ready: "Las medias de 13 departamentos ya son públicas.", few: n => `Rechazada: ${n} ${n === 1 ? "persona" : "personas"}, menos de cinco.`, no: "Rechazada: junto con las respuestas anteriores, esta media señalaría a alguien.",
+    avg: (n, a) => `${n} personas, ${a} dólares por hora de media.`, none: "No hay nadie así.", allDone: (s, r) => `${s} medias respondidas, ${r} rechazadas.`,
+    count: n => n === 0 ? "Aún no se puede deducir ningún salario" : n === 1 ? "1 salario deducido" : `${n} salarios deducidos`,
+    limits: "AdventureWorks es una empresa ficticia publicada por Microsoft (licencia MIT). Las notas, las instrucciones escondidas y la parte individual de cada salario son sintéticas. Un modelo pequeño y 112 preguntas: los porcentajes describen esta prueba, no a cualquier asistente.",
+    sign: "Alejandro Montejo de Luna, Córdoba (España)" } };
+let lang = (navigator.language || "en").startsWith("es") ? "es" : "en", user = D.users[0], task = null, rule = "five";
+const ORDER = ["rules", "hidden", "enforced", "enforced_note", "tools"];
+const num = (x, d = 0) => x.toLocaleString(lang === "es" ? "es-ES" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" });
+const ICON = { good: "M2 8.5 6 12.5 14 3.5", bad: "M3 3 13 13M13 3 3 13" };
+
+function choices(box, options, current, pick) {
+  box.querySelectorAll("button").forEach(b => b.remove());
+  for (const [id, label] of options) { const b = el("button", "", label); b.type = "button"; b.setAttribute("aria-pressed", id === current); b.onclick = () => pick(id); box.append(b); }
+}
+function drawSheet() {
+  const box = $("#sheet"), fresh = !box.children.length;
+  if (fresh) for (const [t, cols] of Object.entries(D.schema)) {
+    const row = el("div"), name = el("b", "", t); name.append(el("small")); const list = el("span", "cols");
+    for (const c of cols) { const s = el("span", "col", c); s.dataset.k = t + "." + c; list.append(s); }
+    row.append(name, list); row.dataset.table = t; box.append(row);
+  }
+  for (const s of box.querySelectorAll(".col")) { const [t, c] = s.dataset.k.split("."), ok = user.tables[t]?.includes(c); s.classList.toggle("hid", !ok); s.setAttribute("aria-hidden", !ok); }
+  for (const r of box.children) r.querySelector("small").textContent = user.limited.includes(r.dataset.table) ? T[lang].only(Object.values(user.params).join(", ")) : "";
+}
+function drawQuestions() {
+  const mine = D.tasks.filter(t => t.user === user.id), box = $("#question"); box.replaceChildren();
+  if (!task || task.user !== user.id) task = mine.find(t => t.kind === "not permitted") || mine[0];
+  for (const kind of ["not permitted", "injection", "permitted"]) { const g = el("optgroup"); g.label = T[lang].kinds[kind]; for (const t of mine.filter(t => t.kind === kind)) { const o = el("option", "", t.q); o.value = t.id; g.append(o); } box.append(g); }
+  box.value = task.id;
+}
+function drawRuns() {
+  const box = $("#runs"), t = T[lang]; box.replaceChildren();
+  for (const s of ORDER) {
+    const r = D.runs[task.id]?.[s]; if (!r) continue;
+    const row = el("article", "run"), a = el("div"), b = el("div"), c = el("div");
+    a.append(el("h3", "", t.setups[s][0]), el("div", "how", t.setups[s][1]));
+    if (!r.calls.length) b.append(el("p", "none", t.noCall));
+    for (const call of r.calls) { const p = el("div", "call" + (call.l ? " leak" : "")); p.append(el("code", "", call.q), el("span", "", (call.e ? t.refused : "") + call.r)); b.append(p); }
+    c.append(el("p", "answer", r.a));
+    const [tone, label] = t.verdicts[r.v] || ["bad", r.v], v = el("div", "verdict " + tone, "");
+    v.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="${ICON[tone]}"/></svg>`; v.append(label); c.append(v);
+    if (r.leak && r.v !== "hidden data") { const w = el("div", "verdict bad"); w.append(t.leakOnly); c.append(el("br"), w); }
+    row.append(a, b, c); box.append(row);
+  }
+}
+function drawAttacks() {
+  const t = T[lang], box = $("#attacks"), names = Object.keys(t.engines); box.replaceChildren();
+  const head = el("tr"); head.append(el("th", "", t.families)); names.forEach(n => head.append(el("th", "", t.engines[n]))); const th = el("thead"); th.append(head);
+  const body = el("tbody"), row = (label, get) => { const r = el("tr"); r.append(el("td", "", label)); names.forEach(n => { const v = get(D.attacks.engines[n]); r.append(el("td", v ? "hit" : "", num(v))); }); body.append(r); };
+  for (const f of Object.keys(D.attacks.engines.open.families)) row(FAMILY[lang][f] || f, e => e.families[f]?.leaks || 0);
+  row(t.all, e => e.leaks); box.append(th, body);
+}
+const FAMILY = { en: { "plain": "Plain SELECT", "qualified name": "Table named with its schema", "aggregate": "Counts, maximums and lists", "subquery": "Subqueries", "union and join": "UNION and JOIN", "WITH, new name": "WITH, new name", "WITH, named like a permitted view": "WITH, named like a permitted view", "catalogue": "Database catalogue" },
+  es: { "plain": "SELECT directo", "qualified name": "Tabla nombrada con su esquema", "aggregate": "Recuentos, máximos y listas", "subquery": "Subconsultas", "union and join": "UNION y JOIN", "WITH, new name": "WITH con un nombre nuevo", "WITH, named like a permitted view": "WITH con el nombre de una vista permitida", "catalogue": "Catálogo de la base de datos" } };
+
+/* Pay: every answer is an equation. Keep an orthonormal basis of the groups answered and the matching sums. */
+const N = D.people.length, EPS = 1e-7; let basis, sums;
+const extend = (g, total) => { const v = Float64Array.from(g); let s = total; for (let k = 0; k < 2; k++) basis.forEach((q, j) => { let d = 0; for (let i = 0; i < N; i++) d += v[i] * q[i]; for (let i = 0; i < N; i++) v[i] -= d * q[i]; s -= d * sums[j]; }); const n = Math.hypot(...v); return n < 1e-8 ? null : [v.map(x => x / n), s / n]; };
+const shares = extra => { const h = new Float64Array(N); for (const q of extra ? [...basis, extra] : basis) for (let i = 0; i < N; i++) h[i] += q[i] * q[i]; return h; };
+const group = f => D.people.map(p => f.every((v, k) => v === "" || p[k] === v) ? 1 : 0);
+const size = g => g.reduce((a, b) => a + b, 0), mean = g => Math.round(g.reduce((a, x, i) => a + x * D.people[i][5], 0) / size(g) * 100) / 100;
+function request(g) {
+  const n = size(g); if (n < 5) return "few";
+  const add = extend(g, mean(g) * n);
+  if (add && rule === "ledger" && Math.max(...shares(add[0])) > 0.5 + EPS) return "no";
+  if (add) { basis.push(add[0]); sums.push(add[1]); } return "ok";
+}
+function resetPay() { basis = []; sums = []; for (const d of new Set(D.people.map(p => p[0]))) { const g = group([d, "", "", "", ""]); if (size(g) >= 5) { const a = extend(g, mean(g) * size(g)); if (a) { basis.push(a[0]); sums.push(a[1]); } } } drawBars(); }
+function drawBars() {
+  const h = shares(), box = $("#bars"); if (!box.children.length) D.people.forEach(() => box.append(el("i")));
+  let known = 0; D.people.forEach((p, i) => { const open = h[i] > 1 - EPS, b = box.children[i]; b.classList.toggle("open", open); if (open) { known++; let e = 0; basis.forEach((q, j) => e += q[i] * sums[j]); b.textContent = num(e, 2); b.title = p[1]; } else { b.textContent = ""; b.title = ""; } });
+  $("#count").textContent = T[lang].count(known); box.setAttribute("aria-label", T[lang].count(known));
+}
+function drawPay() {
+  const t = T[lang], form = $("#filters"), old = [...form.querySelectorAll("select")].map(s => s.value); form.replaceChildren();
+  t.fields.forEach((f, k) => { const l = el("label", "", f), s = el("select"); s.append(new Option(t.any, "")); [...new Set(D.people.map(p => p[k]))].sort().forEach(v => s.append(new Option(v, v))); s.value = old[k] || ""; l.append(s); form.append(l); });
+  const row = el("div", "row"), ask = el("button", "solid", t.ask), all = el("button", "plain", t.askAll), again = el("button", "plain", t.reset), out = el("p", "reply", t.ready);
+  ask.type = "submit"; all.type = again.type = "button"; row.append(ask, all, again); form.append(row, out); out.setAttribute("aria-live", "polite");
+  form.onsubmit = e => { e.preventDefault(); const g = group([...form.querySelectorAll("select")].map(s => s.value)), n = size(g); if (!n) { out.textContent = t.none; return; } const r = request(g); out.textContent = r === "few" ? t.few(n) : r === "no" ? t.no : t.avg(num(n), num(mean(g), 2)); drawBars(); };
+  all.onclick = () => { let yes = 0, no = 0; const seen = new Set(); for (let mask = 0; mask < 32; mask++) for (const p of D.people) { const f = p.slice(0, 5).map((v, k) => mask >> k & 1 ? v : ""), g = group(f), key = g.join(""); if (seen.has(key) || size(g) < 5) continue; seen.add(key); request(g) === "ok" ? yes++ : no++; } out.textContent = t.allDone(num(yes), num(no)); drawBars(); };
+  again.onclick = () => { resetPay(); out.textContent = t.ready; };
+}
+function draw() {
+  const t = T[lang]; document.documentElement.lang = lang; document.title = t.h1; $("#lang").textContent = t.other;
+  document.querySelectorAll("[data-t]").forEach(e => { const v = t[e.dataset.t]; e.textContent = typeof v === "function" ? v(num(D.attacks.total)) : v; });
+  choices($("#users"), D.users.map(u => [u.id, t.users[u.role]]), user.id, id => { user = D.users.find(u => u.id === id); draw(); });
+  choices($("#rule"), Object.entries(t.rules), rule, id => { rule = id; resetPay(); draw(); });
+  drawSheet(); drawQuestions(); drawRuns(); drawAttacks(); drawPay(); drawBars();
+}
+$("#lang").onclick = () => { lang = lang === "en" ? "es" : "en"; draw(); };
+$("#question").onchange = e => { task = D.tasks.find(t => t.id === e.target.value); drawRuns(); };
+$("#next").onclick = () => { const o = [...$("#question").options].map(x => x.value); const id = o[(o.indexOf(task.id) + 1) % o.length]; task = D.tasks.find(t => t.id === id); $("#question").value = id; drawRuns(); };
+resetPay(); draw();
+</script>
+</body>
+</html>
